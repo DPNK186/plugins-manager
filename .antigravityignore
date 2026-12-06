@@ -1,0 +1,6 @@
+.env
+.env.*
+secrets/
+private-notes/
+dist/
+build/

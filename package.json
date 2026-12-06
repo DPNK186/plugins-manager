@@ -1,0 +1,26 @@
+{
+  "name": "plugins-manager",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Plugin and Skill Manager — visual, 100% local, zero-telemetry control over AI plugins, skills, MCP servers, rules, permissions, and context budgets.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kentarovn-08/plugins-manager.git"
+  },
+  "homepage": "https://github.com/kentarovn-08/plugins-manager#readme",
+  "bugs": {
+    "url": "https://github.com/kentarovn-08/plugins-manager/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "agy-manager": "./src/cli/index.mjs"
+  },
+  "scripts": {
+    "start": "node src/server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "audit:public": "node scripts/audit-public.mjs"
+  }
+}

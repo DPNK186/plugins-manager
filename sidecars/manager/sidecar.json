@@ -1,0 +1,21 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Plugin and Skill Manager",
+  "description": "Visual, 100% local, zero-telemetry manager for Antigravity plugins, skills, MCP servers, and rule files.",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "Plugin and Skill Manager",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Plugin and Skill Manager"
+      }
+    ]
+  }
+}

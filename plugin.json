@@ -1,0 +1,15 @@
+{
+  "name": "plugins-manager",
+  "displayName": "Plugin and Skill Manager",
+  "version": "1.0.0",
+  "description": "Visual, 100% local, zero-telemetry manager for Google Antigravity plugins, skills, MCP servers, rules, permissions, hooks, and 25+ AI coding agents.",
+  "repository": "https://github.com/kentarovn-08/plugins-manager",
+  "homepage": "https://github.com/kentarovn-08/plugins-manager",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the Plugin and Skill Manager side panel",
+    "Check my Antigravity context budgets, duplicates, and stale configs",
+    "Help me organize my project skills and rules"
+  ]
+}

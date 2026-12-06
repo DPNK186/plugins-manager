@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1280, initial-scale=1.0" />
+  <title>Plugin and Skill Manager — Social Preview</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1280px;
+      height: 640px;
+      overflow: hidden;
+      background: #0b0f1a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1280px;
+      height: 640px;
+      padding: 56px;
+      display: grid;
+      grid-template-columns: 560px 1fr;
+      gap: 44px;
+      align-items: center;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 82% 84%, rgba(129, 140, 248, 0.18), transparent 48%),
+        linear-gradient(135deg, #0b0f1a 0%, #0f172a 55%, #111827 100%);
+    }
+
+    .left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 22px;
+      z-index: 2;
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 16px 8px 10px;
+      border-radius: 999px;
+      background: rgba(23, 26, 35, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand-eyebrow {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+
+    h1 {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #cbd5e1;
+      max-width: 530px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .pill-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .dot-green { background: #34d399; }
+    .dot-blue { background: #38bdf8; }
+    .dot-violet { background: #818cf8; }
+
+    .right {
+      position: relative;
+      height: 528px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0f1117;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(56, 189, 248, 0.14);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-chrome {
+      height: 36px;
+      flex: 0 0 36px;
+      padding: 0 14px;
+      background: #171a23;
+      border-bottom: 1px solid #262b38;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chrome-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .chrome-title {
+      margin-left: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.02em;
+    }
+
+    .preview-img {
+      width: 100%;
+      height: calc(100% - 36px);
+      object-fit: cover;
+      object-position: top left;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="left">
+      <div class="brand-row">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="28" height="28" fill="none" aria-hidden="true">
+          <rect x="14" y="14" width="100" height="100" rx="24" fill="#1E293B" stroke="#38BDF8" stroke-width="6"/>
+          <rect x="29" y="29" width="30" height="30" rx="8" fill="#38BDF8"/>
+          <rect x="69" y="29" width="30" height="30" rx="8" fill="#818CF8"/>
+          <rect x="29" y="69" width="30" height="30" rx="8" fill="#34D399"/>
+          <path d="M84 69v30M69 84h30" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-eyebrow">0-Token Plugin · 0 skills · 0 rules · 1 sidecar</span>
+      </div>
+
+      <h1>Plugin and Skill Manager</h1>
+
+      <p class="subtitle">Visual, 100% local control over AI plugins, skills, rules &amp; context budgets</p>
+
+      <div class="pills">
+        <span class="pill"><span class="pill-dot dot-green"></span>Zero Telemetry</span>
+        <span class="pill"><span class="pill-dot dot-blue"></span>Node.js</span>
+        <span class="pill"><span class="pill-dot dot-violet"></span>EN / VI</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="preview-frame">
+        <div class="preview-chrome">
+          <span class="chrome-dot" style="background:#ef4444;"></span>
+          <span class="chrome-dot" style="background:#f59e0b;"></span>
+          <span class="chrome-dot" style="background:#10b981;"></span>
+          <span class="chrome-title">Side Panel · demo-web-app</span>
+        </div>
+        <img class="preview-img" src="./preview-manage.png" alt="Plugin and Skill Manager Manage view" />
+      </div>
+    </div>
+  </div>
+</body>
+</html>

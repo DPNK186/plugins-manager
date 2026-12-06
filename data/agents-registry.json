@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "agents": [
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "globalSkillsDir": "~/.gemini/config/skills",
+      "projectSkillsDir": ".agents/skills",
+      "detectDirs": [
+        "~/.gemini/config",
+        "~/.gemini/antigravity",
+        ".agents"
+      ],
+      "formatNotes": "Reads SKILL.md folders in your global Antigravity skills folder or this project's .agents/skills/."
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "globalSkillsDir": "~/.claude/skills",
+      "projectSkillsDir": ".claude/skills",
+      "detectDirs": [
+        "~/.claude",
+        ".claude"
+      ],
+      "formatNotes": "Uses SKILL.md folders inside ~/.claude/skills/ globally or .claude/skills/ per project."
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "globalSkillsDir": "~/.codex/skills",
+      "projectSkillsDir": ".codex/skills",
+      "detectDirs": [
+        "~/.codex",
+        ".codex"
+      ],
+      "formatNotes": "Reads SKILL.md skill directories from ~/.codex/skills/ or project .codex/skills/."
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "globalSkillsDir": "~/.gemini/skills",
+      "projectSkillsDir": ".gemini/skills",
+      "detectDirs": [
+        "~/.gemini/skills",
+        "~/.gemini/extensions",
+        "~/.gemini/settings.json",
+        ".gemini"
+      ],
+      "formatNotes": "Uses SKILL.md folders in ~/.gemini/skills/ globally or .gemini/skills/ in a project."
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "globalSkillsDir": "~/.cursor/skills",
+      "projectSkillsDir": ".cursor/skills",
+      "detectDirs": [
+        "~/.cursor",
+        ".cursor"
+      ],
+      "formatNotes": "Supports SKILL.md skill folders inside ~/.cursor/skills/ or project .cursor/skills/."
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "globalSkillsDir": "~/.copilot/skills",
+      "projectSkillsDir": ".github/skills",
+      "detectDirs": [
+        "~/.copilot",
+        ".github/skills",
+        ".github/copilot-instructions.md"
+      ],
+      "formatNotes": "Uses SKILL.md skill folders in ~/.copilot/skills/ globally or .github/skills/ in your repo."
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "globalSkillsDir": "~/.codeium/windsurf/skills",
+      "projectSkillsDir": ".windsurf/skills",
+      "detectDirs": [
+        "~/.codeium/windsurf",
+        ".windsurf"
+      ],
+      "formatNotes": "Reads skill folders from ~/.codeium/windsurf/skills/ globally or .windsurf/skills/ per project."
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "globalSkillsDir": "~/.config/opencode/skills",
+      "projectSkillsDir": ".opencode/skills",
+      "detectDirs": [
+        "~/.config/opencode",
+        ".opencode"
+      ],
+      "formatNotes": "Loads SKILL.md folders from ~/.config/opencode/skills/ or project .opencode/skills/."
+    },
+    {
+      "id": "openclaw",
+      "name": "OpenClaw",
+      "globalSkillsDir": "~/.openclaw/skills",
+      "projectSkillsDir": ".openclaw/skills",
+      "detectDirs": [
+        "~/.openclaw",
+        ".openclaw"
+      ],
+      "formatNotes": "Reads SKILL.md directories from ~/.openclaw/skills/ or project .openclaw/skills/."
+    },
+    {
+      "id": "hermes-agent",
+      "name": "Hermes Agent",
+      "globalSkillsDir": "~/.hermes/skills",
+      "projectSkillsDir": ".hermes/skills",
+      "detectDirs": [
+        "~/.hermes",
+        ".hermes"
+      ],
+      "formatNotes": "Uses standard SKILL.md skill folders in ~/.hermes/skills/ or .hermes/skills/."
+    },
+    {
+      "id": "qwen-code",
+      "name": "Qwen Code",
+      "globalSkillsDir": "~/.qwen/skills",
+      "projectSkillsDir": ".qwen/skills",
+      "detectDirs": [
+        "~/.qwen",
+        ".qwen"
+      ],
+      "formatNotes": "Reads SKILL.md skill folders from ~/.qwen/skills/ globally or .qwen/skills/ per project."
+    },
+    {
+      "id": "kimi-code-cli",
+      "name": "Kimi Code CLI",
+      "globalSkillsDir": "~/.kimi/skills",
+      "projectSkillsDir": ".kimi/skills",
+      "detectDirs": [
+        "~/.kimi",
+        ".kimi"
+      ],
+      "formatNotes": "Loads SKILL.md folders from ~/.kimi/skills/ globally or .kimi/skills/ inside a project."
+    },
+    {
+      "id": "mistral-vibe",
+      "name": "Mistral Vibe",
+      "globalSkillsDir": "~/.vibe/skills",
+      "projectSkillsDir": ".vibe/skills",
+      "detectDirs": [
+        "~/.vibe",
+        ".vibe"
+      ],
+      "formatNotes": "Uses SKILL.md folders stored under ~/.vibe/skills/ or project .vibe/skills/."
+    },
+    {
+      "id": "gitlab-duo",
+      "name": "GitLab Duo",
+      "globalSkillsDir": "~/.gitlab-duo/skills",
+      "projectSkillsDir": ".gitlab/duo/skills",
+      "detectDirs": [
+        "~/.gitlab-duo",
+        ".gitlab/duo"
+      ],
+      "formatNotes": "Stores agent skills under ~/.gitlab-duo/skills/ globally or .gitlab/duo/skills/ per project."
+    },
+    {
+      "id": "zcode",
+      "name": "ZCode",
+      "globalSkillsDir": "~/.zcode/skills",
+      "projectSkillsDir": ".zcode/skills",
+      "detectDirs": [
+        "~/.zcode",
+        ".zcode"
+      ],
+      "formatNotes": "Reads SKILL.md folders inside ~/.zcode/skills/ or project .zcode/skills/."
+    },
+    {
+      "id": "codebuddy",
+      "name": "CodeBuddy",
+      "globalSkillsDir": "~/.codebuddy/skills",
+      "projectSkillsDir": ".codebuddy/skills",
+      "detectDirs": [
+        "~/.codebuddy",
+        ".codebuddy"
+      ],
+      "formatNotes": "Reads SKILL.md skill folders from ~/.codebuddy/skills/ globally or .codebuddy/skills/ per project."
+    },
+    {
+      "id": "qoder",
+      "name": "Qoder",
+      "globalSkillsDir": "~/.qoder/skills",
+      "projectSkillsDir": ".qoder/skills",
+      "detectDirs": [
+        "~/.qoder",
+        ".qoder"
+      ],
+      "formatNotes": "Uses SKILL.md directories inside ~/.qoder/skills/ or project .qoder/skills/."
+    },
+    {
+      "id": "zencoder",
+      "name": "Zencoder",
+      "globalSkillsDir": "~/.zencoder/skills",
+      "projectSkillsDir": ".zencoder/skills",
+      "detectDirs": [
+        "~/.zencoder",
+        ".zencoder"
+      ],
+      "formatNotes": "Loads SKILL.md skill folders from ~/.zencoder/skills/ globally or .zencoder/skills/ per project."
+    },
+    {
+      "id": "pochi",
+      "name": "Pochi",
+      "globalSkillsDir": "~/.pochi/skills",
+      "projectSkillsDir": ".pochi/skills",
+      "detectDirs": [
+        "~/.pochi",
+        ".pochi"
+      ],
+      "formatNotes": "Reads SKILL.md skill folders in ~/.pochi/skills/ or project .pochi/skills/."
+    },
+    {
+      "id": "autoclaw",
+      "name": "AutoClaw",
+      "globalSkillsDir": "~/.autoclaw/skills",
+      "projectSkillsDir": ".autoclaw/skills",
+      "detectDirs": [
+        "~/.autoclaw",
+        ".autoclaw"
+      ],
+      "formatNotes": "Uses SKILL.md folders in ~/.autoclaw/skills/ globally or .autoclaw/skills/ per project."
+    },
+    {
+      "id": "easyclaw",
+      "name": "EasyClaw",
+      "globalSkillsDir": "~/.easyclaw/skills",
+      "projectSkillsDir": ".easyclaw/skills",
+      "detectDirs": [
+        "~/.easyclaw",
+        ".easyclaw"
+      ],
+      "formatNotes": "Reads SKILL.md skill folders from ~/.easyclaw/skills/ or project .easyclaw/skills/."
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DeepSeek Harness",
+      "globalSkillsDir": "~/.deepseek/skills",
+      "projectSkillsDir": ".deepseek/skills",
+      "detectDirs": [
+        "~/.deepseek",
+        ".deepseek"
+      ],
+      "formatNotes": "Loads SKILL.md folders from ~/.deepseek/skills/ globally or .deepseek/skills/ per project."
+    },
+    {
+      "id": "minimax-code",
+      "name": "MiniMax Code",
+      "globalSkillsDir": "~/.minimax/skills",
+      "projectSkillsDir": ".minimax/skills",
+      "detectDirs": [
+        "~/.minimax",
+        ".minimax"
+      ],
+      "formatNotes": "Reads SKILL.md skill folders inside ~/.minimax/skills/ or project .minimax/skills/."
+    },
+    {
+      "id": "workbuddy",
+      "name": "Workbuddy AI",
+      "globalSkillsDir": "~/.workbuddy/skills",
+      "projectSkillsDir": ".workbuddy/skills",
+      "detectDirs": [
+        "~/.workbuddy",
+        ".workbuddy"
+      ],
+      "formatNotes": "Uses SKILL.md directories from ~/.workbuddy/skills/ globally or .workbuddy/skills/ per project."
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "globalSkillsDir": "~/.cline/skills",
+      "projectSkillsDir": ".cline/skills",
+      "detectDirs": [
+        "~/.cline",
+        ".cline",
+        ".clinerules"
+      ],
+      "formatNotes": "Reads SKILL.md folders in ~/.cline/skills/ globally or .cline/skills/ in a project."
+    },
+    {
+      "id": "roo-code",
+      "name": "Roo Code",
+      "globalSkillsDir": "~/.roo/skills",
+      "projectSkillsDir": ".roo/skills",
+      "detectDirs": [
+        "~/.roo",
+        ".roo"
+      ],
+      "formatNotes": "Uses SKILL.md skill folders in ~/.roo/skills/ globally or .roo/skills/ per project."
+    }
+  ]
+}

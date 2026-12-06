@@ -1,0 +1,28 @@
+name: Suggest a Registry Source or AI Agent
+description: Recommend a verified skill/plugin repository or a new AI coding agent path
+title: "[Registry / Agent]: "
+labels: ["registry"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Submission Type
+      options:
+        - Curated GitHub Skill/Plugin Source (data/registries.json)
+        - AI Coding Agent Path Definition (data/agents-registry.json)
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Repository URL or Agent Name
+      placeholder: "e.g. https://github.com/owner/repo or Agent Name"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details & Paths
+      description: For registries, share a 1-sentence summary. For agents, list global and project skills folder paths.
+    validations:
+      required: true

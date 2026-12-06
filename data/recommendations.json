@@ -1,0 +1,98 @@
+[
+  {
+    "id": "superpowers",
+    "name": "Superpowers",
+    "category": "Workflow",
+    "level": "Beginner Friendly",
+    "whyImportant": "Teaches Antigravity to brainstorm, plan, write tests before coding, and visually verify UI changes instead of rushing.",
+    "owner": "roundpilot",
+    "repo": "superpowers-antigravity",
+    "repoUrl": "https://github.com/roundpilot/superpowers-antigravity",
+    "installCommand": "https://github.com/roundpilot/superpowers-antigravity",
+    "installGuide": "Clone into Global plugins or paste the GitHub URL into the Quick Install box above."
+  },
+  {
+    "id": "agy-bookmarks",
+    "name": "Agy Bookmarks",
+    "category": "Productivity",
+    "level": "Beginner Friendly",
+    "whyImportant": "Lets you pin important messages inside long Antigravity chats with color tags and jump back to them in one click.",
+    "owner": "LNPANDY",
+    "repo": "agy-bookmarks",
+    "repoUrl": "https://github.com/LNPANDY/agy-bookmarks",
+    "installCommand": "https://github.com/LNPANDY/agy-bookmarks",
+    "installGuide": "Install into Global plugins so the Bookmarks panel is available in every project."
+  },
+  {
+    "id": "usage-monitor",
+    "name": "Usage & Speed Monitor",
+    "category": "Telemetry",
+    "level": "Beginner Friendly",
+    "whyImportant": "Shows live context window usage, response speed, and daily quota tracking right inside your Antigravity Side Panel.",
+    "owner": "yuhuan-dev",
+    "repo": "antigravity-usage-monitor",
+    "repoUrl": "https://github.com/yuhuan-dev/antigravity-usage-monitor",
+    "installCommand": "https://github.com/yuhuan-dev/antigravity-usage-monitor",
+    "installGuide": "Install into Global plugins and open it from the Side Panel '+' menu."
+  },
+  {
+    "id": "agy-fast",
+    "name": "agy-fast",
+    "category": "Speed",
+    "level": "Power User",
+    "whyImportant": "Speeds up Antigravity on bigger projects by batching file searches, edits, and checks into fewer turns.",
+    "owner": "INK-Q",
+    "repo": "agy-fast",
+    "repoUrl": "https://github.com/INK-Q/agy-fast",
+    "installCommand": "https://github.com/INK-Q/agy-fast",
+    "installGuide": "Clone into Global plugins to unlock batched search and edit tools."
+  },
+  {
+    "id": "agy-powertools",
+    "name": "Agy Powertools",
+    "category": "Power Tools",
+    "level": "Power User",
+    "whyImportant": "Adds conversation forking from any earlier turn and clean context/session timeline inspection.",
+    "owner": "WhiteBr1ck",
+    "repo": "agy-powertools",
+    "repoUrl": "https://github.com/WhiteBr1ck/agy-powertools",
+    "installCommand": "https://github.com/WhiteBr1ck/agy-powertools",
+    "installGuide": "Install into Global plugins for session branching and context inspection."
+  },
+  {
+    "id": "gemini-api",
+    "name": "Gemini Skills",
+    "category": "SDK & API",
+    "level": "Power User",
+    "whyImportant": "Official Google skills so Antigravity always uses current Gemini API patterns instead of outdated code.",
+    "owner": "google-gemini",
+    "repo": "gemini-skills",
+    "repoUrl": "https://github.com/google-gemini/gemini-skills",
+    "installCommand": "https://github.com/google-gemini/gemini-skills",
+    "installGuide": "Install into Global plugins or copy individual SKILL.md folders per project."
+  },
+  {
+    "id": "context7-mcp",
+    "name": "Context7 MCP Server",
+    "category": "MCP Server",
+    "level": "Power User",
+    "whyImportant": "Gives Antigravity live, version-accurate library documentation straight from official docs without hallucinating old APIs.",
+    "owner": "upstash",
+    "repo": "context7",
+    "repoUrl": "https://github.com/upstash/context7",
+    "installCommand": "npx -y @upstash/context7-mcp",
+    "installGuide": "Add via MCP config or test in your project using the Quick Install command preview."
+  },
+  {
+    "id": "playwright-mcp",
+    "name": "Playwright MCP Server",
+    "category": "MCP Server",
+    "level": "Beginner Friendly",
+    "whyImportant": "Lets Antigravity open real web pages, click buttons, check layouts, and catch console errors automatically.",
+    "owner": "microsoft",
+    "repo": "playwright-mcp",
+    "repoUrl": "https://github.com/microsoft/playwright-mcp",
+    "installCommand": "npx -y @playwright/mcp@latest",
+    "installGuide": "Run via npx or register in mcp_config.json for automated browser testing."
+  }
+]

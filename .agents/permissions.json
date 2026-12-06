@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "presetId": "balanced-coding",
+  "defaultMode": "ask",
+  "tools": {
+    "deny": [
+      "rm -rf",
+      "del /s /q",
+      "Remove-Item -Recurse -Force",
+      "git push --force",
+      "git reset --hard",
+      "read:.env",
+      "read:*.pem",
+      "read:*.key",
+      "read:*credentials*"
+    ],
+    "ask": [
+      "git push",
+      "npm publish",
+      "docker:*"
+    ],
+    "allow": [
+      "read:*",
+      "search:*",
+      "write:*",
+      "edit:*",
+      "npm test",
+      "node --test"
+    ]
+  },
+  "network": {
+    "mode": "allow-listed",
+    "allowDomains": [
+      "github.com",
+      "registry.npmjs.org",
+      "pypi.org",
+      "developer.mozilla.org"
+    ],
+    "denyDomains": []
+  },
+  "updatedAt": "2026-12-05T20:51:15.176Z"
+}

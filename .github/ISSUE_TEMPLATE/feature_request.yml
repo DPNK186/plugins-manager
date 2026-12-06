@@ -1,0 +1,26 @@
+name: Feature Request
+description: Suggest a beginner-friendly improvement or new capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to be able to do?
+      description: Describe the workflow or problem in plain English.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where does this belong?
+      options:
+        - Simple Mode (everyday workflow)
+        - Advanced Mode (MCP, Recommended, Utilities)
+        - Companion CLI (agy-manager)
+        - Multi-Agent Registry
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional context
+      description: Any examples, mockups, or constraints (local-only, zero-AI).

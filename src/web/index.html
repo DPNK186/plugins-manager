@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plugin and Skill Manager</title>
+  <script src="./preload.js"></script>
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/cards.css" />
+  <link rel="stylesheet" href="./styles/modals.css" />
+  <link rel="stylesheet" href="./styles/views.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sandboxBanner" class="sandbox-banner hidden" role="alert">
+      <strong data-i18n="sandbox.title">Test Sandbox Mode &mdash; Not Your Real Folders:</strong> <span data-i18n="sandbox.bodyPrefix">Currently viewing a temporary</span> <code>/tmp/</code> <span data-i18n="sandbox.bodyMiddle">directory. Switch back to your real folders in</span> <em data-i18n="sandbox.bodyLocation">Settings &rarr; Antigravity Directories</em>.
+    </div>
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div class="brand-main">
+          <div class="brand-title-row">
+            <h1 data-i18n="app.title">Plugin and Skill Manager</h1>
+            <div class="header-project-wrap">
+              <select id="projectSelect" class="select-input header-project-select" aria-label="Active Project" data-i18n-aria="switcher.activeProject"></select>
+              <button id="syncProjectBtn" class="icon-btn mini-icon-btn" type="button" aria-label="Sync Current Project" data-i18n-aria="switcher.syncProjectAria" data-tooltip="Detect and switch to the workspace currently open in Antigravity" data-i18n-tooltip="switcher.syncProjectTooltip">↻</button>
+              <button id="addProjectBtn" class="icon-btn mini-icon-btn" type="button" aria-label="Add project folder" data-i18n-aria="switcher.addFolderBtnAria" data-tooltip="Add another project folder" data-i18n-tooltip="switcher.addFolderTooltip">+</button>
+              <span id="projectAutoHint" class="badge badge-auto hidden" data-i18n="switcher.autoDetected" data-tooltip="Auto-detected from your currently open Antigravity workspace." data-i18n-tooltip="switcher.autoDetectedTooltip">Auto-detected</span>
+            </div>
+            <span id="envBadge" class="badge badge-off" data-i18n="app.checkingEnv" data-tooltip="Detected workspace environment." data-i18n-tooltip="app.envDetectedTooltip">Checking env...</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="openInstallModalBtn" class="icon-btn" type="button" data-i18n="topBar.install" data-tooltip="Install from a folder, .zip, GitHub URL, online directory, another project, or check updates." data-i18n-tooltip="topBar.installTooltip">Install</button>
+        <button id="basicsNavBtn" class="icon-btn nav-tab" data-view="basics" type="button" data-i18n="topBar.basics" data-tooltip="New to Antigravity? Start here for a simple 2-minute overview." data-i18n-tooltip="topBar.basicsTooltip">Basics 101</button>
+        <button id="settingsToggleBtn" class="icon-btn" type="button" data-i18n="topBar.settings" data-tooltip="Open app preferences, Simple/Advanced mode, theme, directories, trash bin, and plugin uninstall." data-i18n-tooltip="topBar.settingsTooltip">Settings</button>
+      </div>
+    </header>
+
+    <div id="addProjectDrawer" class="inline-drawer hidden">
+      <label class="field-label" for="customProjectPath" data-i18n="switcher.pastePath">Paste a project folder path</label>
+      <div class="drawer-row">
+        <input id="customProjectPath" class="text-input" type="text" placeholder="/home/your-user/projects/my-app" data-i18n-placeholder="switcher.pastePathPlaceholder" />
+        <button id="saveProjectBtn" class="primary-btn" type="button" data-i18n="switcher.add">Add</button>
+        <button id="cancelProjectBtn" class="secondary-btn" type="button" data-i18n="switcher.cancel">Cancel</button>
+      </div>
+      <p id="addProjectMsg" class="helper-text"></p>
+    </div>
+
+    <div id="settingsModal" class="modal-backdrop hidden" aria-hidden="true">
+      <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="modal-header-bar">
+          <div>
+            <h2 id="settingsModalTitle" data-i18n="settings.title">App Settings</h2>
+            <p class="helper-text" data-i18n="settings.subtitle">Configure theme, workspace complexity, Antigravity directories, and safety tools.</p>
+          </div>
+          <button id="closeSettingsBtn" class="modal-close-btn" type="button" aria-label="Close" title="Close" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong data-i18n="settings.appearanceTitle">Appearance</strong>
+            <p id="settingsThemeDesc" class="helper-text" data-i18n="settings.darkModeDesc">Dark Mode is active.</p>
+          </div>
+          <div class="segmented-control" role="group" aria-label="Appearance" data-i18n-aria="settings.appearanceAria">
+            <button id="themeSystemBtn" class="segmented-btn" type="button" data-theme-pref="system" aria-pressed="false" data-i18n="settings.themeSystem">System</button>
+            <button id="themeLightBtn" class="segmented-btn" type="button" data-theme-pref="light" aria-pressed="false" data-i18n="settings.themeLight">Light Mode</button>
+            <button id="themeDarkBtn" class="segmented-btn active" type="button" data-theme-pref="dark" aria-pressed="true" data-i18n="settings.themeDark">Dark Mode</button>
+          </div>
+        </div>
+        <div class="setting-row settings-divider">
+          <div>
+            <strong data-i18n="settings.workspaceModeTitle">Workspace Mode</strong>
+            <p id="uiModeDesc" class="helper-text" data-i18n="settings.workspaceModeSimpleDesc">Simple focuses on Manage, Health, and Setup for everyday use.</p>
+          </div>
+          <div class="segmented-control" role="group" aria-label="Workspace mode" data-i18n-aria="settings.workspaceModeAria">
+            <button id="uiModeSimpleBtn" class="segmented-btn active" type="button" aria-pressed="true" data-i18n="settings.simpleMode">Simple</button>
+            <button id="uiModeAdvancedBtn" class="segmented-btn" type="button" aria-pressed="false" data-i18n="settings.advancedMode">Advanced</button>
+          </div>
+        </div>
+        <div class="setting-row settings-divider">
+          <div>
+            <strong data-i18n="settings.trashTitle">Trash Bin (Recently Deleted)</strong>
+            <p class="helper-text" data-i18n="settings.trashDesc">Safely removed skills, plugins, or sidecar files can be restored here anytime.</p>
+          </div>
+          <div class="card-actions">
+            <button id="refreshBtn" class="secondary-btn mini-btn" type="button" data-i18n="topBar.refreshFolders" data-tooltip="Scan your Antigravity and project folders again." data-i18n-tooltip="topBar.refreshTooltip">Refresh Folders</button>
+            <button id="settingsTrashBtn" class="secondary-btn" type="button" data-tooltip="View safely removed items and restore them." data-i18n-tooltip="settings.openTrashTooltip"><span data-i18n="settings.openTrash">Open Trash</span> (<span id="trashCountBadge">0</span>)</button>
+          </div>
+        </div>
+        <div class="setting-row settings-divider">
+          <div>
+            <strong data-i18n="settings.tooltipsTitle">Learn-on-the-Go Hover Tooltips</strong>
+            <p class="helper-text" data-i18n="settings.tooltipsDesc">Show plain-English tips when you pause your mouse over buttons, badges, or terms.</p>
+          </div>
+          <label class="switch" aria-label="Toggle hover tooltips" data-i18n-aria="settings.tooltipsAria">
+            <input id="tooltipsPrefToggle" type="checkbox" role="switch" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row settings-divider">
+          <div>
+            <strong data-i18n="settings.languageTitle">Language</strong>
+            <p class="helper-text" data-i18n="settings.languageDesc">Choose English or Tiếng Việt (Vietnamese).</p>
+          </div>
+          <select id="languageSelect" class="select-input compact-select" aria-label="App language" data-i18n-aria="settings.languageAria">
+            <option value="en">English</option>
+            <option value="vi">Tiếng Việt</option>
+          </select>
+        </div>
+        <details class="paths-drawer settings-divider">
+          <summary data-i18n="settings.directoriesSummary">Antigravity Directories</summary>
+          <div class="paths-list">
+            <div class="dir-edit-row">
+              <div>
+                <span class="muted" data-i18n="settings.globalFolderLabel">Global folder:</span> <code id="globalPathText">—</code>
+                <div class="helper-text" id="globalDefaultHint" data-i18n="settings.recommendedDefaultGlobal" data-tooltip="Recommended standard Antigravity config location." data-i18n-tooltip="settings.recommendedDefaultGlobalTip">Recommended default: ~/.gemini</div>
+              </div>
+              <div class="drawer-row">
+                <input id="globalPathInput" class="text-input compact-input" type="text" placeholder="Change Global .gemini folder path..." data-i18n-placeholder="settings.globalPathPlaceholder" />
+                <button id="applyGlobalPathBtn" class="secondary-btn mini-btn" type="button" data-i18n="settings.changeFolder" data-tooltip="Use a custom .gemini config folder." data-i18n-tooltip="settings.changeGlobalFolderTip">Change Folder</button>
+              </div>
+            </div>
+            <div class="dir-edit-row">
+              <div>
+                <span class="muted" data-i18n="settings.projectFolderLabel">Project folder:</span> <code id="projectPathText">—</code>
+                <div class="helper-text" id="projectDefaultHint" data-i18n="settings.recommendedDefaultProject" data-tooltip="Recommended standard project folder for this workspace." data-i18n-tooltip="settings.recommendedDefaultProjectTip">Recommended default: workspace root</div>
+              </div>
+              <div class="drawer-row">
+                <input id="projectPathInput" class="text-input compact-input" type="text" placeholder="Change Active Project folder path..." data-i18n-placeholder="settings.projectPathPlaceholder" />
+                <button id="applyProjectPathBtn" class="secondary-btn mini-btn" type="button" data-i18n="settings.changeFolder" data-tooltip="Point Active Project to a different folder." data-i18n-tooltip="settings.changeProjectFolderTip">Change Folder</button>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button id="resetPathsBtn" class="secondary-btn mini-btn" type="button" data-i18n="settings.resetPaths" data-tooltip="Restore both Global and Active Project paths back to Antigravity's recommended defaults." data-i18n-tooltip="settings.resetPathsTip">Reset to Recommended Default</button>
+            </div>
+          </div>
+        </details>
+        <div id="settingsIgnoredHost" class="settings-ignored-host settings-divider"></div>
+        <div id="settingsEstimatorNote" class="settings-estimator-box">
+          <strong data-i18n="settings.tokenCalibTitle">Token Estimator Calibration</strong>
+          <p class="helper-text" style="margin-top:4px;" data-i18n="settings.tokenCalibDefaultNote">Offline estimate (~3.5 chars/token plus Antigravity prompt framing). Exact numbers can vary slightly from Antigravity’s internal tokenizer.</p>
+        </div>
+        <div class="danger-zone-box settings-divider">
+          <div>
+            <strong data-i18n="settings.uninstallTitle">Uninstall This Plugin</strong>
+            <p class="helper-text" data-i18n="settings.uninstallDesc">Safely moves only the Skills Manager sidecar registration to Trash. Your skills, plugins, and rules stay untouched.</p>
+          </div>
+          <button id="openSelfUninstallBtn" class="secondary-btn danger-outline-btn" type="button" data-i18n="settings.uninstallBtn">Uninstall This Plugin</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="trashDrawer" class="card drawer-panel hidden" aria-label="Recently Deleted items" data-i18n-aria="trash.aria">
+      <div class="section-header">
+        <h2 data-i18n="trash.title">Recently Deleted</h2>
+        <div class="header-actions">
+          <button id="openTrashExplorerBtn" class="secondary-btn" type="button" data-i18n="trash.openExplorer">Show in File Explorer</button>
+          <button id="closeTrashBtn" class="modal-close-btn" type="button" aria-label="Close" title="Close" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
+        </div>
+      </div>
+      <p class="helper-text" data-i18n="trash.helper">Nothing is permanently deleted here. Restore any item with one click, or open the folder in Windows File Explorer to empty it manually.</p>
+      <div id="trashList" class="trash-list"></div>
+    </section>
+
+    <section id="walkthroughDrawer" class="card drawer-panel hidden" aria-label="Skill walkthrough guide" data-i18n-aria="walkthrough.aria"></section>
+
+    <section id="askAiPopover" class="card drawer-panel hidden" aria-label="Ask AI prompt helper" data-i18n-aria="askAi.aria"></section>
+
+    <section id="readmeDrawer" class="card drawer-panel hidden" aria-label="Local README preview" data-i18n-aria="docs.aria"></section>
+
+    <nav id="mainNav" class="main-nav mode-simple" aria-label="Main sections" data-i18n-aria="nav.mainAria">
+      <button class="nav-tab active" data-view="manage" type="button" data-i18n="nav.manage">Manage</button>
+      <button class="nav-tab" data-view="health" type="button" data-i18n="nav.health" data-tooltip="Check token budget, fix conflicts/duplicates, and inspect chat health." data-i18n-tooltip="nav.healthTooltip">Health</button>
+      <button class="nav-tab" data-view="setup" type="button" data-i18n="nav.setup" data-tooltip="Edit project rules, .md files, and safety permissions." data-i18n-tooltip="nav.setupTooltip">Setup</button>
+      <button class="nav-tab hidden" data-view="utilities" data-advanced-only="true" type="button" data-i18n="nav.utilities" data-tooltip="Multi-agent sync, CLI, backups, and migration." data-i18n-tooltip="nav.utilitiesTooltip">Utilities</button>
+    </nav>
+    <p id="viewSubtitle" class="view-subtitle" data-i18n="subtitle.manage">Turn plugins, skills &amp; MCPs On/Off for this project.</p>
+
+    <div id="manageTopStack" class="manage-top-stack">
+      <div id="welcomeStrip" class="welcome-strip hidden" role="note">
+        <span data-i18n="welcome.text">Toggle off unused tools below to keep Antigravity fast and under its 20,000-token budget.</span>
+        <button id="dismissWelcomeBtn" class="btn-subtle mini-btn" type="button" data-i18n="welcome.dismiss" aria-label="Dismiss welcome tip" data-i18n-aria="welcome.dismissAria">Got it ✕</button>
+      </div>
+
+      <div id="newBanner" class="new-banner hidden">
+        <span id="newBannerText"></span>
+        <button id="markAllSeenBtn" class="secondary-btn mini-btn" type="button" data-i18n="manage.markAllSeen">Mark all seen</button>
+      </div>
+
+      <div id="manageBudgetStrip" class="budget-slim-strip" aria-live="polite">
+        <span id="manageBudgetStripText" class="budget-slim-text" data-i18n="manage.budgetChecking">Budget: checking...</span>
+        <button id="budgetStripFixBtn" class="budget-strip-link" type="button" data-i18n="common.viewArrow">View →</button>
+      </div>
+
+      <div id="projectOnlyNotice" class="warning-box compact-notice hidden">
+        <strong data-i18n="switcher.projectOnlyNoticeTitle">Project-Only is On:</strong> <span data-i18n="switcher.projectOnlyNoticeBody">Global skills, skill plugins &amp; MCPs are paused for this project (IDE UI plugins stay active).</span>
+      </div>
+
+      <div id="manageControlsBar" class="manage-controls-bar">
+        <div class="manage-row-1">
+          <input id="searchInput" class="text-input search-input compact-search" type="search" data-i18n-placeholder="manage.searchPlaceholder" placeholder="Search by name or capability..." />
+
+          <div class="popover-anchor">
+            <button id="filtersPopoverBtn" class="secondary-btn compact-ctrl-btn" type="button" aria-expanded="false" aria-controls="filtersPopover" data-i18n="manage.filtersBtn">Filters ▾</button>
+            <div id="filtersPopover" class="control-popover hidden" role="dialog" aria-label="Filter items" data-i18n-aria="manage.filtersAria">
+              <div class="popover-head">
+                <strong data-i18n="manage.filtersTitle">Filters</strong>
+                <div class="card-actions">
+                  <button id="resetFiltersBtn" class="btn-subtle mini-btn" type="button" data-i18n="common.reset">Reset</button>
+                  <button id="closeFiltersPopoverBtn" class="modal-close-btn" type="button" aria-label="Close" title="Close" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <div class="filter-group-row">
+                  <span class="filter-label" data-i18n="manage.typeLabel">Type</span>
+                  <div class="filter-pills" role="group" aria-label="Filter by type" data-i18n-aria="manage.filterTypeAria">
+                    <button class="filter-pill active" data-filter-type="all" type="button" data-i18n="manage.all">All</button>
+                    <button class="filter-pill" data-filter-type="plugins" type="button" data-i18n="manage.plugins">Plugins</button>
+                    <button class="filter-pill" data-filter-type="skills" type="button" data-i18n="manage.skills">Skills</button>
+                    <button class="filter-pill" data-filter-type="mcp" type="button" data-i18n="manage.mcps">MCPs</button>
+                    <button class="filter-pill" data-filter-type="rules" type="button" data-i18n="manage.rules">Rules</button>
+                    <button class="filter-pill hidden" data-filter-type="subagents" data-advanced-only="true" type="button" data-i18n="manage.subagents">Subagents</button>
+                  </div>
+                </div>
+                <div id="tagFilterRow" class="filter-group-row hidden" data-advanced-only="true">
+                  <span class="filter-label" data-i18n="manage.tagsLabel">Tags</span>
+                  <div id="tagFilterPills" class="filter-pills" role="group" aria-label="Filter by custom tag" data-i18n-aria="manage.filterTagAria">
+                    <button class="filter-pill active" data-filter-tag="all" type="button" data-i18n="manage.all">All</button>
+                  </div>
+                </div>
+                <div class="filter-group-row">
+                  <span class="filter-label" data-i18n="manage.groupLabel">Group</span>
+                  <div class="filter-pills" role="group" aria-label="Filter by function group" data-i18n-aria="manage.filterGroupAria">
+                    <button class="filter-pill active" data-filter-group="all" type="button" data-i18n="manage.all">All</button>
+                    <button class="filter-pill" data-filter-group="coding" type="button" data-i18n="manage.groupCoding">Coding</button>
+                    <button class="filter-pill" data-filter-group="ui-design" type="button" data-i18n="manage.groupUiDesign">UI &amp; Design</button>
+                    <button class="filter-pill" data-filter-group="research" type="button" data-i18n="manage.groupResearch">Research</button>
+                    <button class="filter-pill" data-filter-group="automation" type="button" data-i18n="manage.groupAutomation">Automation</button>
+                    <button class="filter-pill" data-filter-group="debugging" type="button" data-i18n="manage.groupDebugging">Debugging</button>
+                    <button class="filter-pill" data-filter-group="productivity" type="button" data-i18n="manage.groupProductivity">Productivity</button>
+                    <button class="filter-pill" data-filter-group="general" type="button" data-i18n="manage.groupGeneral">General</button>
+                  </div>
+                </div>
+                <div class="filter-group-row">
+                  <span class="filter-label" data-i18n="manage.sourceLabel">Source</span>
+                  <div class="filter-pills" role="group" aria-label="Filter by publisher tier" data-i18n-aria="manage.filterTierAria">
+                    <button class="filter-pill active" data-filter-tier="all" type="button" data-i18n="manage.all">All</button>
+                    <button class="filter-pill" data-filter-tier="official" type="button" data-i18n="manage.tierOfficial">Official</button>
+                    <button class="filter-pill" data-filter-tier="popular" type="button" data-i18n="manage.tierPopular">Popular Community</button>
+                    <button class="filter-pill" data-filter-tier="community" type="button" data-i18n="manage.tierCommunity">3rd-Party</button>
+                    <button class="filter-pill" data-filter-tier="local" type="button" data-i18n="manage.tierLocal">Local</button>
+                  </div>
+                </div>
+                <div class="filter-group-row">
+                  <label class="filter-label" for="groupBySelect" data-i18n="manage.groupByLabel">Group by</label>
+                  <select id="groupBySelect" class="select-input compact-select">
+                    <option value="location" data-i18n="manage.groupByLocation">Location (Default)</option>
+                    <option value="function" data-i18n="manage.groupByFunction">Function Group</option>
+                    <option value="publisher" data-i18n="manage.groupByPublisher">Publisher Tier</option>
+                  </select>
+                </div>
+                <div id="globalOnlyFilterRow" class="filter-group-row hidden">
+                  <span class="filter-label" data-i18n="common.global">Global</span>
+                  <label class="filter-checkbox-pill" data-tooltip="Hide Global plugins and skills that are already installed in your active project." data-i18n-tooltip="manage.hideInstalledInProjectTooltip">
+                    <input id="hideInstalledInProjectToggle" type="checkbox" />
+                    <span data-i18n="manage.hideInstalledInProject">Hide Installed in Project</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="popover-anchor">
+            <button id="presetsPopoverBtn" class="secondary-btn compact-ctrl-btn" type="button" aria-expanded="false" aria-controls="presetsPopover" data-i18n="manage.presetsBtn">Presets ▾</button>
+            <div id="presetsPopover" class="control-popover hidden" role="dialog" aria-label="Saved presets" data-i18n-aria="manage.presetsAria">
+              <div class="popover-head">
+                <strong data-i18n="manage.presetsTitle">Saved Presets</strong>
+                <button id="closePresetsPopoverBtn" class="modal-close-btn" type="button" aria-label="Close" title="Close" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
+              </div>
+              <div id="presetBar" class="preset-popover-body">
+                <select id="presetSelect" class="select-input">
+                  <option value="" data-i18n="presets.choosePlaceholder">Choose a saved preset...</option>
+                </select>
+                <div class="card-actions">
+                  <button id="applyPresetBtn" class="primary-btn mini-btn" type="button" data-i18n="presets.applyBtn">Apply</button>
+                  <button id="savePresetToggleBtn" class="secondary-btn mini-btn" type="button" data-i18n="presets.saveCurrentBtn">Save Current</button>
+                  <button id="deletePresetBtn" class="secondary-btn mini-btn" type="button" data-i18n="presets.deleteBtn">Delete</button>
+                </div>
+                <div id="savePresetForm" class="inline-drawer hidden">
+                  <div class="drawer-row">
+                    <input id="presetNameInput" class="text-input compact-input" type="text" placeholder="Preset name (e.g. React Frontend)" data-i18n-placeholder="presets.namePlaceholder" />
+                    <select id="presetScopeSelect" class="select-input compact-select" aria-label="Preset scope" data-i18n-aria="presets.scopeAria">
+                      <option value="project" data-i18n="switcher.scopeProject">This Project</option>
+                      <option value="global" data-i18n="common.global">Global</option>
+                    </select>
+                    <button id="savePresetConfirmBtn" class="primary-btn mini-btn" type="button" data-i18n="presets.saveBtn">Save</button>
+                    <button id="savePresetCancelBtn" class="secondary-btn mini-btn" type="button" data-i18n="common.cancel">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="openSmartSetupBtn" class="secondary-btn compact-ctrl-btn" type="button" data-i18n="manage.smartSetupBtn" data-tooltip="Project picks, Describe your goal, and Cross-AI Quick-Apply JSON." data-i18n-tooltip="manage.smartSetupTooltip">✨ Smart Setup</button>
+        </div>
+
+        <div class="manage-row-2">
+          <div class="scope-tabs compact-scope-tabs" role="tablist" aria-label="Filter by location" data-i18n-aria="switcher.scopeFilterAria">
+            <button class="scope-tab active" data-scope="all" type="button" data-i18n="switcher.scopeAll" data-tooltip="Show both Global items and items inside this project." data-i18n-tooltip="switcher.scopeAllTooltip">All</button>
+            <button class="scope-tab" data-scope="project" type="button" data-i18n="switcher.scopeProject" data-tooltip="Project items apply only inside the selected project folder." data-i18n-tooltip="switcher.scopeProjectTooltip">This Project</button>
+            <button class="scope-tab" data-scope="global" type="button" data-i18n="switcher.scopeGlobalTab" data-tooltip="Global items apply to every project you open." data-i18n-tooltip="switcher.scopeGlobalTooltip">Global</button>
+          </div>
+
+          <div class="manage-row-2-right">
+            <label class="inline-project-only" data-tooltip="Safely pauses Global skills, plugins & MCPs while working in this project and restores them when turned Off." data-i18n-tooltip="switcher.projectOnlyTooltip">
+              <span data-i18n="switcher.projectOnlyShort">Project-Only</span>
+              <span class="switch switch-sm">
+                <input id="projectOnlyToggle" type="checkbox" role="switch" />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+
+            <div class="popover-anchor">
+              <button id="manageOverflowBtn" class="icon-action-btn overflow-menu-btn" type="button" aria-label="More actions" aria-expanded="false" title="More actions" data-i18n-aria="common.moreActions" data-i18n-title="common.moreActions">⋯</button>
+              <div id="manageOverflowMenu" class="overflow-menu hidden" role="menu">
+                <button id="overflowToggleAllOnBtn" class="overflow-menu-item" type="button" role="menuitem" data-i18n="manage.overflowAllOn">Toggle All Project Skills On</button>
+                <button id="overflowToggleAllOffBtn" class="overflow-menu-item" type="button" role="menuitem" data-i18n="manage.overflowAllOff">Toggle All Project Skills Off</button>
+                <button id="overflowHiddenItemsBtn" class="overflow-menu-item" type="button" role="menuitem"><span data-i18n="manage.overflowHiddenPrefix">Hidden Items (</span><span id="overflowHiddenCount">0</span><span data-i18n="manage.overflowHiddenSuffix">)</span></button>
+                <button id="overflowManageTagsBtn" class="overflow-menu-item hidden" data-advanced-only="true" type="button" role="menuitem" data-i18n="manage.overflowManageTags">Manage Tags</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tagManagerDrawer" class="inline-drawer hidden">
+        <div class="section-header" style="margin-bottom:4px;">
+          <strong data-i18n="tags.manageTitle">Manage Tags</strong>
+          <button id="closeTagManagerBtn" class="modal-close-btn" type="button" aria-label="Close" title="Close" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
+        </div>
+        <div class="drawer-row">
+          <input id="newTagNameInput" class="text-input compact-input" type="text" placeholder="New tag name (e.g. Frontend, SEO)" data-i18n-placeholder="tags.newPlaceholder" />
+          <select id="newTagColorSelect" class="select-input compact-select" aria-label="Tag color" data-i18n-aria="tags.colorAria">
+            <option value="blue" data-i18n="tags.colorBlue">Blue</option>
+            <option value="emerald" data-i18n="tags.colorGreen">Green</option>
+            <option value="amber" data-i18n="tags.colorAmber">Amber</option>
+            <option value="violet" data-i18n="tags.colorViolet">Violet</option>
+            <option value="rose" data-i18n="tags.colorRose">Rose</option>
+            <option value="slate" data-i18n="tags.colorSlate">Slate</option>
+          </select>
+          <button id="createTagBtn" class="primary-btn mini-btn" type="button" data-i18n="tags.createBtn">Create Tag</button>
+        </div>
+        <div id="existingTagsList" class="badge-row" style="margin-top:6px;"></div>
+      </div>
+
+      <section id="hiddenItemsDrawer" class="card drawer-panel hidden" aria-label="Hidden items in this project" data-i18n-aria="manage.hiddenDrawerAria"></section>
+    </div>
+
+    <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
+
+    <main id="contentArea" class="content-area">
+      <div class="loading-box" data-i18n="app.loading">Scanning your Antigravity folders...</div>
+    </main>
+
+    <div id="installModal" class="modal-backdrop hidden" aria-hidden="true"></div>
+    <div id="smartSetupModal" class="modal-backdrop hidden" aria-hidden="true"></div>
+    <div id="docsDrawer" class="slideover-backdrop hidden" aria-hidden="true"></div>
+
+    <div id="selfUninstallModal" class="modal-backdrop hidden" aria-hidden="true">
+      <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="selfUninstallTitle">
+        <div class="section-header">
+          <div>
+            <h2 id="selfUninstallTitle" data-i18n="uninstall.title">Uninstall Skills Manager Sidecar</h2>
+            <p class="helper-text"><span data-i18n="uninstall.subtitlePrefix">This only moves the sidecar registration (</span><code>~/.gemini/config/sidecars/kt08-skills-manager</code><span data-i18n="uninstall.subtitleSuffix">) to Trash.</span></p>
+          </div>
+          <button id="closeSelfUninstallBtn" class="modal-close-btn" type="button" aria-label="Close" title="Close" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
+        </div>
+        <div class="empty-state">
+          <strong data-i18n="uninstall.safeTitle">Your Antigravity setup stays safe</strong>
+          <span data-i18n="uninstall.safeBodyBefore">Your skills, plugins, rules, MCP configs, and project folders will</span> <strong data-i18n="uninstall.safeBodyNot">not</strong> <span data-i18n="uninstall.safeBodyAfter">be deleted or changed. You can also restore the sidecar registration from Trash later.</span>
+        </div>
+        <label class="confirm-check-row">
+          <input id="selfUninstallCheck" type="checkbox" />
+          <span data-i18n="uninstall.confirmCheck">I understand this removes the Skills Manager from Antigravity’s Side Panel (until re-installed).</span>
+        </label>
+        <div>
+          <label class="field-label" for="selfUninstallInput"><span data-i18n="uninstall.typePrefix">Type</span> <code>UNINSTALL</code> <span data-i18n="uninstall.typeSuffix">to confirm</span></label>
+          <input id="selfUninstallInput" class="text-input" type="text" placeholder="Type UNINSTALL" data-i18n-placeholder="uninstall.inputPlaceholder" autocomplete="off" />
+        </div>
+        <div id="selfUninstallMsg" class="warning-box hidden"></div>
+        <div class="card-actions">
+          <button id="confirmSelfUninstallBtn" class="danger-btn" type="button" disabled data-i18n="uninstall.moveBtn">Move Sidecar to Trash</button>
+          <button id="cancelSelfUninstallBtn" class="secondary-btn" type="button" data-i18n="common.cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.bundle.js"></script>
+</body>
+</html>
