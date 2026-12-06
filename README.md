@@ -6,7 +6,7 @@
 
 # Plugin and Skill Manager
 
-**Visual, 100% local control over AI plugins, skills, rules & context budgets**
+**Calm, plain-English control over your Antigravity plugins, skills, rules & token budgets — 100% local.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](LICENSE)
 [![100% Local · Zero Telemetry](https://img.shields.io/badge/100%25%20Local-Zero%20Telemetry-34D399.svg)](PRIVACY.md)
@@ -16,33 +16,42 @@
 
 </div>
 
----
-
-## The Problem & Solution (30-Second Overview)
-
-Every always-on skill, rule file, subagent, and MCP schema you leave enabled consumes part of Antigravity's **20,000-token customization budget**—slowing down responses, crowding chat context, and burning through quota faster.
-
-**Plugin and Skill Manager** gives you one calm, plain-English Side Panel (and companion CLI) to toggle tools On/Off per project, inspect live token budgets, resolve duplicates, and keep your workspace lean—with **zero AI calls**, **zero external API keys**, and **zero runtime npm dependencies**.
-
-> **0-Token Plugin Footprint (`0 skills · 0 rules · 1 sidecar`):** When installed as an Antigravity plugin, Plugin and Skill Manager ships exclusively as a local Sidecar UI with zero bundled skills, rules, hooks, or MCP servers—adding **0 context tokens** to your chats.
+> **New to Antigravity or AI plugins?** Start with the **[5-Minute Beginner's Guide (`GETTING_STARTED.md`)](GETTING_STARTED.md)** — plain English, zero jargon, click-by-click.
 
 ---
 
-## Key Features
+## Why This Exists
 
-### Simple Mode (Everyday Workflow)
-- **`Manage`:** Toggle global and project plugins, standalone skills, bundled plugin sub-skills, MCP servers, and **Project-Only Mode** isolation—always with timestamped `.bak` backups and non-destructive OS Trash.
-- **`Health` & Chat Health Coach:** Track dual 20,000-token budgets (**Rules** vs. **Other Customizations**), spot duplicate tools, review stale configs (>90 days), check linked GitHub repos for updates, and monitor live chat context health with 1-click handoff prompts.
-- **`Setup`:** Guided visual editor for `GEMINI.md`, `AGENTS.md`, `CLAUDE.md`, and `.agents/rules/*.md` with frontmatter trigger validation (`always_on`, `model_decision`, `glob`, `manual`) and `.geminiignore` presets.
-- **`Smart Setup`:** Workspace-aware tool recommendations, plain-English goal finder, and Cross-AI Quick-Apply JSON presets.
-- **`Basics 101`:** Interactive beginner academy with plain-English guides, copy-paste prompts, and command reference.
-- **`EN / VI`:** Instant **English** and **Tiếng Việt** switching in Settings, designed to fit cleanly inside a ~400px Side Panel as well as full desktop browsers.
+If you use Antigravity for more than a week, at least one of these has probably happened to you:
 
-### Advanced Mode (Power & Multi-Agent Tools)
-- **`Online` Zero-Telemetry Directory:** Browse curated official and community skill packs directly via public GitHub APIs, inspect files safely before installing, or paste any GitHub URL/shorthand with a preview token first.
-- **25+ AI Agent Adapter & `agy-manager` CLI:** Auto-detects installed AI coding agents (`Claude Code`, `Codex`, `Gemini CLI`, `Cursor`, `Copilot`, `Windsurf`, `OpenCode`, `Cline`, `Roo Code`, and more), safely syncs skills across agents, and exposes the shared `agy-manager` CLI.
-- **Visual Permissions & Hooks Center:** Manage **`Deny > Ask > Allow`** rules with 1-click safety presets (`Safe Beginner`, `Balanced Coding`, `Strict Read-Only`) and inspect/edit hooks across all 6 lifecycle events.
-- **Local & GitHub Backups:** Export/import secret-stripped `agy-manager-snapshot-v1` bundles, migrate existing `.gemini`/`.agents` setups, create local `.local-data/archives/` snapshots, or opt in to local-only GitHub backups via PAT or Device Flow.
+- **You installed 12 cool plugins you saw online.** Now your AI feels slower, forgets your instructions, and your weekly quota somehow vanished by Tuesday.
+- **You're working on a writing or career project,** yet 30 coding skills are still quietly loading in the background.
+- **You want to turn just one thing off,** so you're told to dig into hidden `~/.gemini/config/` and `.agents/` folders and edit raw JSON without breaking everything.
+- **Every time you wonder what a skill actually does,** you end up opening 8 GitHub tabs just to read its README.
+
+**Plugin and Skill Manager** replaces that guesswork with one calm Side Panel (and optional CLI). Flip switches On/Off per project, see what's eating your **20,000-token customization budget**, spot bloated chats early, and keep your setup clean—with **zero AI calls**, **zero external API keys**, and **zero runtime npm dependencies**.
+
+> **Yes, we noticed the irony (`0 skills · 0 rules · 1 sidecar`):** A plugin manager shouldn't add to your context bloat. When installed as an Antigravity plugin, Plugin and Skill Manager runs purely as a local Sidecar UI with zero bundled skills, rules, hooks, or MCP servers—adding **0 context tokens** to your chats.
+
+---
+
+## What Problem Does It Solve?
+
+Start in **Simple Mode** with just **`Manage`** and **`Health`** (plus **`Setup`** when you want to edit rules). Unlock **Advanced Mode** in **`Settings`** only if and when you want power-user tools.
+
+### Simple Mode (Everyday Workflow — Start Here)
+- **Flip switches instead of editing JSON (`Manage`):** Turn global and project plugins, standalone skills, bundled plugin sub-skills, and MCP servers On/Off with one click. Every edit makes a timestamped `.bak` backup first, and deleted items go to a safe, recoverable Trash Bin.
+- **Keep coding tools out of non-coding projects (`Project-Only` Mode):** Working on notes or a resume? Flip **`Project-Only`** On to pause Global skills, skill plugins, and MCPs for that folder and restore them automatically when you leave—while IDE UI helpers (like `agy-powertools` or this Side Panel) stay active, and any favorite Global plugin can be marked **`Exempt from Project-Only`**.
+- **Read docs in-app & stop guessing what to enable:** Click **`Docs`** on any card to read its local README without leaving your editor, apply or save **`Presets`**, or open **`✨ Smart Setup`** for project-aware recommendations, a plain-English goal finder, and Cross-AI Quick-Apply JSON.
+- **Catch bloated budgets & chats before they burn your quota (`Health` & Chat Health Coach):** Watch Antigravity's dual **20,000-token budgets** (**Rules** vs. **Other Customizations**), clear out duplicate or stale (>90 days) tools, check linked GitHub repos for updates, and run **Chat Health Coach** to know when to `/compact` or start fresh with a 1-click handoff prompt.
+- **Edit rules without breaking frontmatter (`Setup`):** Visually edit `GEMINI.md`, `AGENTS.md`, `CLAUDE.md`, and `.agents/rules/*.md` with built-in YAML trigger checks (`always_on`, `model_decision`, `glob`, `manual`) and `.geminiignore` presets.
+- **Built-in beginner help & instant `EN / VI`:** Open **`Basics 101`** in the top bar anytime for plain-English guides and copy-paste prompts, or switch between **English** and **Tiếng Việt** in **`Settings`**. Built to fit cleanly in a ~400px Side Panel or a full browser window.
+
+### Advanced Mode (Unlock Whenever You're Ready)
+- **Try new skills without sending telemetry anywhere (`Online` Directory):** Browse curated official and community skill packs via public GitHub APIs, inspect files before installing, or paste any GitHub URL/shorthand behind a single-use `previewToken`.
+- **Add guardrails before an AI runs risky commands (`Setup` Permissions & Hooks):** Manage **`Deny > Ask > Allow`** rules with 1-click safety presets (`Safe Beginner`, `Balanced Coding`, `Strict Read-Only`) and inspect or edit hooks across all 6 lifecycle events.
+- **Manage 25+ AI coding agents & use the CLI (`Utilities` & `agy-manager`):** Auto-detect installed agents (`Claude Code`, `Codex`, `Gemini CLI`, `Cursor`, `Copilot`, `Windsurf`, `OpenCode`, `Cline`, `Roo Code`, and more), sync skills safely across them, or script toggles with `agy-manager`.
+- **Back up & move setups safely:** Export/import secret-stripped `agy-manager-snapshot-v1` bundles, migrate existing `.gemini`/`.agents` folders, create local `.local-data/archives/` snapshots, or opt in to local-only GitHub backups via PAT or Device Flow.
 
 ---
 
@@ -52,6 +61,7 @@ Every always-on skill, rule file, subagent, and MCP schema you leave enabled con
 ```bash
 agy plugin install https://github.com/kentarovn-08/plugins-manager
 ```
+*(After installing, check the [5-Minute Beginner's Guide](GETTING_STARTED.md#step-1-where-did-it-go-after-i-installed-it) to open the Side Panel.)*
 
 ### 2. Local Node.js Web UI
 Requires **Node.js 20+** (zero external npm dependencies; `git` optional for direct clones/updates):
