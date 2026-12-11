@@ -29,6 +29,10 @@ export function initAppModals({ onReload, onRender, onRefreshRecommendations }) 
     installModal.open('local');
   });
 
+  window.addEventListener('agy:open-updates-tab', () => {
+    installModal.open('updates');
+  });
+
   const browseLoadBtnEl = document.getElementById('browseProjectLoadBtn');
   browseLoadBtnEl?.addEventListener('click', async () => {
     const sel = document.getElementById('browseProjectSelect');

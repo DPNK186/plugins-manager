@@ -77,16 +77,24 @@ export function resolveUserPath(rawPath, envInfo) {
   return path.resolve(normalized);
 }
 
+export function pathsEqual(leftPath, rightPath, envInfo) {
+  const isWin = envInfo?.kind === 'windows-local' || process.platform === 'win32';
+  const left = isWin ? path.win32.resolve(leftPath).toLowerCase() : path.resolve(leftPath);
+  const right = isWin ? path.win32.resolve(rightPath).toLowerCase() : path.resolve(rightPath);
+  return left === right;
+}
+
 export async function resolveTrustedProjectDir(paths, rawProjectDir, envInfo) {
   if (!rawProjectDir || !String(rawProjectDir).trim()) return path.resolve(paths.defaultProjectDir);
   const resolved = resolveUserPath(rawProjectDir, envInfo);
-  if (resolved === path.resolve(paths.defaultProjectDir)) return resolved;
+  if (!resolved) return null;
+  if (pathsEqual(resolved, paths.defaultProjectDir, envInfo)) return resolved;
   const projects = await discoverProjects({
     projectsRegistryDir: paths.projectsRegistryDir,
     customProjectsFile: paths.customProjectsFile,
     fallbackProjectDir: paths.defaultProjectDir,
   });
-  return projects.some((p) => path.resolve(p.path) === resolved) ? resolved : null;
+  return projects.some((p) => pathsEqual(p.path, resolved, envInfo)) ? resolved : null;
 }
 
 export async function collectRealSubdirRoots(baseDir) {

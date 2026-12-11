@@ -1,5 +1,15 @@
 import { els, state } from '../core/state.js';
 import { escapeHtml, tr } from '../core/ui-utils.js';
+import {
+  loadCrossProjectCatalog,
+  renderCrossProjectDrawerHtml,
+  wireCrossProjectHandlers,
+} from '../components/cross-project-panel.js';
+import {
+  loadActivityHistory,
+  renderHistoryDrawerHtml,
+  wireHistoryHandlers,
+} from '../components/history-panel.js';
 import { sortPluginsActiveFirst } from '../components/manage-search.js';
 import {
   matchesItemFilters,
@@ -400,6 +410,42 @@ export function renderManageView({
     }
   }
 
+  if (state.filterType === 'all' || state.filterType === 'skills' || state.filterType === 'plugins') {
+    sections.push(
+      renderCrossProjectDrawerHtml({
+        preferences,
+        activeProjectDir: activePaths.activeProjectDir,
+      })
+    );
+    sections.push(
+      renderHistoryDrawerHtml({
+        preferences,
+        activeProjectDir: activePaths.activeProjectDir,
+      })
+    );
+  }
+
   els.contentArea.innerHTML = sections.join('');
   wireManageHandlers(handlerOpts);
+  wireCrossProjectHandlers(els.contentArea, {
+    activeProjectDir: activePaths.activeProjectDir,
+    onReload,
+    onRerender: () => renderManageView(handlerOpts),
+  });
+  wireHistoryHandlers(els.contentArea, {
+    activeProjectDir: activePaths.activeProjectDir,
+    onReload,
+    onRerender: () => renderManageView(handlerOpts),
+  });
+
+  if (state.crossProjectCatalogKey !== (activePaths.activeProjectDir || '') && !state.crossProjectLoading) {
+    loadCrossProjectCatalog(activePaths.activeProjectDir).then(() => {
+      if (state.view === 'manage') renderManageView(handlerOpts);
+    });
+  }
+  if (!state.activityHistory && !state.activityHistoryLoading) {
+    loadActivityHistory().then(() => {
+      if (state.view === 'manage') renderManageView(handlerOpts);
+    });
+  }
 }

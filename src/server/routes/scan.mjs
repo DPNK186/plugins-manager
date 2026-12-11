@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { deleteActivityHistory, getHistoryFilePath, queryActivityHistory } from '../activity-history.mjs';
 import { classifyFunctionGroup, classifyPublisherTier, matchGoalToItems, recommendSkillsForProject } from '../analyzer.mjs';
+import { scanCrossProjectCatalog } from '../cross-project.mjs';
 import { analyzePlacementAdvice, detectStaleConfigs } from '../dashboard-advisor.mjs';
 import { detectConflictsAndDuplicates } from '../duplicates.mjs';
 import { describePathMismatch, detectEnvironment } from '../environment.mjs';
@@ -18,6 +20,7 @@ import {
   collectWatchKeys,
   getRequestLang,
   isInsideRealManagedRoots,
+  pathsEqual,
   readJsonBody,
   resolveTrustedProjectDir,
   resolveUserPath,
@@ -303,7 +306,7 @@ export async function handleScanRoutes(req, res, url, paths, ctx) {
     if (
       detected.detected &&
       detected.path &&
-      !projects.some((p) => path.resolve(p.path) === path.resolve(detected.path))
+      !projects.some((p) => pathsEqual(p.path, detected.path, envInfo))
     ) {
       const saved = await saveCustomProject(paths.customProjectsFile, detected.path, detected.name, envInfo, { lang });
       if (saved.ok) {
@@ -330,18 +333,72 @@ export async function handleScanRoutes(req, res, url, paths, ctx) {
     if (!rawProjectDir || !rawProjectDir.trim()) {
       return sendJson(res, 400, { error: ts(lang, 'server.errors.chooseProjectInspect') });
     }
-    const targetDir = path.resolve(rawProjectDir);
+    const targetDir = resolveUserPath(rawProjectDir, envInfo);
     const projects = await discoverProjects({
       projectsRegistryDir: paths.projectsRegistryDir,
       customProjectsFile: paths.customProjectsFile,
       fallbackProjectDir: paths.defaultProjectDir,
     });
-    const allowed = projects.some((p) => path.resolve(p.path) === targetDir);
+    const allowed = Boolean(targetDir) && projects.some((p) => pathsEqual(p.path, targetDir, envInfo));
     if (!allowed) {
       return sendJson(res, 400, { error: ts(lang, 'server.errors.chooseFromList') });
     }
     const out = await scanProjectCustomizations(targetDir, { ...options, lang });
     return sendJson(res, 200, out);
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/projects/cross-catalog') {
+    const rawProjectDir = url.searchParams.get('projectDir');
+    const activeProjectDir = rawProjectDir
+      ? resolveUserPath(rawProjectDir, envInfo) || paths.defaultProjectDir
+      : paths.defaultProjectDir;
+    const [projects, envScan] = await Promise.all([
+      discoverProjects({
+        projectsRegistryDir: paths.projectsRegistryDir,
+        customProjectsFile: paths.customProjectsFile,
+        fallbackProjectDir: paths.defaultProjectDir,
+      }),
+      scanEnvironment({
+        ...options,
+        geminiDir: paths.geminiDir,
+        dataDir: paths.dataDir,
+        defaultProjectDir: paths.defaultProjectDir,
+        projectDir: activeProjectDir,
+        lang,
+      }),
+    ]);
+    const catalog = await scanCrossProjectCatalog({
+      projects,
+      activeProjectDir: envScan.activePaths?.activeProjectDir || activeProjectDir,
+      globalSkills: envScan.globalSkills || [],
+      globalPlugins: (envScan.plugins || []).filter((p) => p.scope !== 'project'),
+      projectSkills: envScan.projectSkills || [],
+      projectPlugins: (envScan.plugins || []).filter((p) => p.scope === 'project'),
+      options: { ...options, agentsReposDir: paths.agentsReposDir, lang },
+    });
+    return sendJson(res, 200, catalog);
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/history') {
+    const historyFile = getHistoryFilePath(paths.dataDir);
+    const action = url.searchParams.get('action') || 'all';
+    const kind = url.searchParams.get('kind') || 'all';
+    const q = url.searchParams.get('q') || '';
+    const limit = Number(url.searchParams.get('limit')) || 150;
+    const result = await queryActivityHistory(historyFile, { action, kind, q, limit });
+    return sendJson(res, 200, result);
+  }
+
+  if (req.method === 'DELETE' && url.pathname === '/api/history') {
+    const historyFile = getHistoryFilePath(paths.dataDir);
+    const id = url.searchParams.get('id');
+    const clearAll = url.searchParams.get('clearAll') === 'true';
+    const result = await deleteActivityHistory(historyFile, {
+      id: id || null,
+      clearAll,
+      backupDir: paths.backupDir,
+    });
+    return sendJson(res, 200, { ok: true, ...result });
   }
 
   if (req.method === 'POST' && url.pathname === '/api/paths') {

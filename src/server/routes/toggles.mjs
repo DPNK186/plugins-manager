@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { getHistoryFilePath, recordActivityEvent } from '../activity-history.mjs';
+import { batchCopyToProject, copyItemToGlobal, propagateUpdateAcrossProjects } from '../cross-project.mjs';
 import { ts } from '../i18n-server.mjs';
 import { addMcpServer, toggleMcpServer, toggleMcpTool } from '../mcp-manager.mjs';
 import { discoverProjects } from '../scanner.mjs';
@@ -25,6 +27,7 @@ import {
   getRequestLang,
   isCopyableManagedSource,
   isInsideRealManagedRoots,
+  pathsEqual,
   readJsonBody,
   resolveTrustedProjectDir,
   resolveUserPath,
@@ -83,6 +86,18 @@ export async function handleToggleRoutes(req, res, url, paths, ctx) {
     }
     const skillsDir = body.scope === 'project' ? path.join(trustedProjectDir, '.agents', 'skills') : paths.globalSkillsDir;
     const result = await toggleStandaloneSkill({ skillsDir, skillId: body.skillId, enabled: Boolean(body.enabled) });
+    await recordActivityEvent(getHistoryFilePath(paths.dataDir), {
+      action: body.enabled ? 'enabled' : 'disabled',
+      kind: 'skill',
+      itemId: body.skillId,
+      name: body.name || body.skillId,
+      author: body.author || null,
+      version: body.version || null,
+      sourceUrl: body.sourceUrl || null,
+      scope: body.scope === 'project' ? 'project' : 'global',
+      projectName: body.scope === 'project' ? path.basename(trustedProjectDir) : 'Global',
+      projectDir: body.scope === 'project' ? trustedProjectDir : null,
+    });
     broadcastChange();
     return sendJson(res, 200, { ok: true, ...result });
   }
@@ -109,6 +124,18 @@ export async function handleToggleRoutes(req, res, url, paths, ctx) {
             appRoot: paths.appRoot,
             pluginsDir: paths.pluginsDir,
           });
+    await recordActivityEvent(getHistoryFilePath(paths.dataDir), {
+      action: body.enabled ? 'enabled' : 'disabled',
+      kind: 'plugin',
+      itemId: body.pluginId,
+      name: body.name || body.pluginId,
+      author: body.author || null,
+      version: body.version || null,
+      sourceUrl: body.sourceUrl || null,
+      scope: body.scope === 'project' ? 'project' : 'global',
+      projectName: body.scope === 'project' ? path.basename(trustedProjectDir) : 'Global',
+      projectDir: body.scope === 'project' ? trustedProjectDir : null,
+    });
     broadcastChange();
     return sendJson(res, 200, { ok: true, ...result });
   }
@@ -380,13 +407,13 @@ export async function handleToggleRoutes(req, res, url, paths, ctx) {
 
   if (req.method === 'POST' && url.pathname === '/api/copy-to-project') {
     const body = await readJsonBody(req, undefined, lang);
-    const projectDir = path.resolve(body.projectDir || paths.defaultProjectDir);
+    const projectDir = resolveUserPath(body.projectDir || paths.defaultProjectDir, envInfo);
     const projects = await discoverProjects({
       projectsRegistryDir: paths.projectsRegistryDir,
       customProjectsFile: paths.customProjectsFile,
       fallbackProjectDir: paths.defaultProjectDir,
     });
-    if (!projects.some((p) => path.resolve(p.path) === projectDir)) {
+    if (!projectDir || !projects.some((p) => pathsEqual(p.path, projectDir, envInfo))) {
       return sendJson(res, 400, { error: ts(lang, 'server.errors.chooseFromList') });
     }
     if (!isCopyableManagedSource(body.sourcePath, paths, projectDir, projects)) {
@@ -400,7 +427,131 @@ export async function handleToggleRoutes(req, res, url, paths, ctx) {
       itemId: body.itemId,
       activeProjectDir: projectDir,
     });
+    await recordActivityEvent(getHistoryFilePath(paths.dataDir), {
+      action: 'cloned',
+      kind: body.kind === 'plugin' ? 'plugin' : 'skill',
+      itemId: body.itemId,
+      name: body.name || body.itemId,
+      author: body.author || null,
+      version: body.version || null,
+      sourceUrl: body.sourceUrl || null,
+      scope: 'project',
+      projectName: path.basename(projectDir),
+      projectDir,
+      details: body.sourceProjectName ? `Cloned from ${body.sourceProjectName}` : 'Cloned to project',
+    });
     broadcastChange();
+    return sendJson(res, 200, { ok: true, ...result });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/copy-to-global') {
+    const body = await readJsonBody(req, undefined, lang);
+    const projectDir = resolveUserPath(body.projectDir || paths.defaultProjectDir, envInfo);
+    const projects = await discoverProjects({
+      projectsRegistryDir: paths.projectsRegistryDir,
+      customProjectsFile: paths.customProjectsFile,
+      fallbackProjectDir: paths.defaultProjectDir,
+    });
+    if (!isCopyableManagedSource(body.sourcePath, paths, projectDir || paths.defaultProjectDir, projects)) {
+      return sendJson(res, 400, { error: ts(lang, 'server.errors.copyOutside') });
+    }
+    const result = await copyItemToGlobal({
+      sourcePath: body.sourcePath,
+      kind: body.kind === 'plugin' ? 'plugin' : 'skill',
+      itemId: body.itemId,
+      globalSkillsDir: paths.globalSkillsDir,
+      globalPluginsDir: paths.pluginsDir,
+    });
+    await recordActivityEvent(getHistoryFilePath(paths.dataDir), {
+      action: 'cloned',
+      kind: body.kind === 'plugin' ? 'plugin' : 'skill',
+      itemId: body.itemId,
+      name: body.name || body.itemId,
+      author: body.author || null,
+      version: body.version || null,
+      sourceUrl: body.sourceUrl || null,
+      scope: 'global',
+      projectName: 'Global',
+      projectDir: null,
+      details: body.sourceProjectName ? `Cloned to Global from ${body.sourceProjectName}` : 'Cloned to Global',
+    });
+    broadcastChange();
+    return sendJson(res, 200, { ok: true, ...result });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/copy-batch-to-project') {
+    const body = await readJsonBody(req, undefined, lang);
+    const projectDir = resolveUserPath(body.projectDir || paths.defaultProjectDir, envInfo);
+    const projects = await discoverProjects({
+      projectsRegistryDir: paths.projectsRegistryDir,
+      customProjectsFile: paths.customProjectsFile,
+      fallbackProjectDir: paths.defaultProjectDir,
+    });
+    if (!projectDir || !projects.some((p) => pathsEqual(p.path, projectDir, envInfo))) {
+      return sendJson(res, 400, { error: ts(lang, 'server.errors.chooseFromList') });
+    }
+    const items = Array.isArray(body.items) ? body.items : [];
+    const result = await batchCopyToProject({
+      items,
+      activeProjectDir: projectDir,
+      isAllowedSource: (src) => isCopyableManagedSource(src, paths, projectDir, projects),
+    });
+    const historyFile = getHistoryFilePath(paths.dataDir);
+    for (const c of result.copied) {
+      const orig = items.find((i) => (i.itemId || i.id) === c.itemId && (i.kind || 'skill') === c.kind);
+      await recordActivityEvent(historyFile, {
+        action: 'cloned',
+        kind: c.kind,
+        itemId: c.itemId,
+        name: orig?.name || c.itemId,
+        author: orig?.author || null,
+        version: orig?.version || null,
+        sourceUrl: orig?.sourceUrl || null,
+        scope: 'project',
+        projectName: path.basename(projectDir),
+        projectDir,
+        details: body.sourceProjectName ? `Batch cloned from ${body.sourceProjectName}` : 'Batch cloned',
+      });
+    }
+    if (result.copied.length > 0) broadcastChange();
+    return sendJson(res, 200, { ok: true, ...result });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/projects/propagate-update') {
+    const body = await readJsonBody(req, undefined, lang);
+    const projectDir = resolveUserPath(body.projectDir || paths.defaultProjectDir, envInfo);
+    const projects = await discoverProjects({
+      projectsRegistryDir: paths.projectsRegistryDir,
+      customProjectsFile: paths.customProjectsFile,
+      fallbackProjectDir: paths.defaultProjectDir,
+    });
+    const result = await propagateUpdateAcrossProjects({
+      sourcePath: body.sourcePath,
+      kind: body.kind === 'plugin' ? 'plugin' : 'skill',
+      itemId: body.itemId,
+      projects,
+      globalSkillsDir: paths.globalSkillsDir,
+      globalPluginsDir: paths.pluginsDir,
+      includeGlobal: Boolean(body.includeGlobal),
+      trashDir: paths.trashDir,
+      isAllowedSource: (src) => isCopyableManagedSource(src, paths, projectDir || paths.defaultProjectDir, projects),
+    });
+    if (result.updated.length > 0) {
+      await recordActivityEvent(getHistoryFilePath(paths.dataDir), {
+        action: 'propagated',
+        kind: result.kind,
+        itemId: result.itemId,
+        name: body.name || result.itemId,
+        author: body.author || null,
+        version: body.version || null,
+        sourceUrl: body.sourceUrl || null,
+        scope: 'project',
+        projectName: result.updated.map((u) => u.projectName).join(', '),
+        projectDir: null,
+        details: `Updated across ${result.updated.length} project(s)`,
+      });
+      broadcastChange();
+    }
     return sendJson(res, 200, { ok: true, ...result });
   }
 
@@ -423,13 +574,13 @@ export async function handleToggleRoutes(req, res, url, paths, ctx) {
 
   if (req.method === 'POST' && url.pathname === '/api/move/plugin') {
     const body = await readJsonBody(req, undefined, lang);
-    const projectDir = path.resolve(body.projectDir || paths.defaultProjectDir);
+    const projectDir = resolveUserPath(body.projectDir || paths.defaultProjectDir, envInfo);
     const projects = await discoverProjects({
       projectsRegistryDir: paths.projectsRegistryDir,
       customProjectsFile: paths.customProjectsFile,
       fallbackProjectDir: paths.defaultProjectDir,
     });
-    if (!projects.some((p) => path.resolve(p.path) === projectDir)) {
+    if (!projectDir || !projects.some((p) => pathsEqual(p.path, projectDir, envInfo))) {
       return sendJson(res, 400, { error: ts(lang, 'server.errors.chooseFromList') });
     }
     const result = await movePluginScope({

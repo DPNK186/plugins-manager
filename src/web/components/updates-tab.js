@@ -21,6 +21,7 @@ export function renderUpdatesTabShell() {
       <div class="card-actions" style="justify-content: space-between; align-items: center;">
         <div class="card-actions">
           <button id="checkUpdatesBtn" class="secondary-btn" type="button" data-i18n="updates.checkBtn">${escapeHtml(tr('updates.checkBtn', 'Check for Updates'))}</button>
+          <button id="selectAllUpdatesBtn" class="secondary-btn btn-subtle mini-btn" type="button" disabled data-i18n="updates.selectAllBtn">${escapeHtml(tr('updates.selectAllBtn', 'Select All'))}</button>
           <button id="applyUpdatesBtn" class="primary-btn" type="button" disabled data-i18n="updates.applyBtn">${escapeHtml(tr('updates.applyBtn', 'Update Selected'))}</button>
         </div>
         <span id="updatesTabStatusBadge" class="badge badge-off" data-i18n="updates.notCheckedYet">${escapeHtml(tr('updates.notCheckedYet', 'Not Checked Yet'))}</span>
@@ -49,6 +50,7 @@ export function initUpdatesTab({
   if (!containerEl) return null;
 
   const checkBtn = containerEl.querySelector('#checkUpdatesBtn');
+  const selectAllBtn = containerEl.querySelector('#selectAllUpdatesBtn');
   const applyBtn = containerEl.querySelector('#applyUpdatesBtn');
   const statusBadge = containerEl.querySelector('#updatesTabStatusBadge');
   const resultsEl = containerEl.querySelector('#updatesTabResults');
@@ -57,8 +59,16 @@ export function initUpdatesTab({
 
   function syncApplyBtn() {
     if (!applyBtn) return;
-    const checkedCount = containerEl.querySelectorAll('.update-select-check:checked').length;
+    const enabledBoxes = Array.from(containerEl.querySelectorAll('.update-select-check:not(:disabled)'));
+    const checkedCount = enabledBoxes.filter((cb) => cb.checked).length;
     applyBtn.disabled = checkedCount === 0;
+    if (selectAllBtn) {
+      selectAllBtn.disabled = enabledBoxes.length === 0;
+      const allSelected = enabledBoxes.length > 0 && checkedCount === enabledBoxes.length;
+      selectAllBtn.textContent = allSelected
+        ? tr('updates.clearSelectionBtn', 'Clear Selection')
+        : tr('updates.selectAllBtn', 'Select All');
+    }
   }
 
   function renderResults(stateOverride = undefined) {
@@ -70,6 +80,7 @@ export function initUpdatesTab({
     const updatesState = localUpdatesState;
     const items = Array.isArray(updatesState?.items) ? updatesState.items : [];
     const availableCount = items.filter((i) => i.updateAvailable).length;
+    const autoUpdatableCount = items.filter((i) => i.updateAvailable && i.canAutoUpdate).length;
 
     if (statusBadge) {
       let badgeText = tr('updates.notCheckedYet', 'Not Checked Yet');
@@ -114,6 +125,11 @@ export function initUpdatesTab({
          </div>`
       : '';
 
+    const manualOnlyHintHtml =
+      availableCount > 0 && autoUpdatableCount === 0
+        ? `<div class="warning-box" style="margin-bottom:8px;">${escapeHtml(tr('updates.manualOnlyHint', 'All {count} available update(s) are in non-git folders (installed via Marketplace or ZIP), so checkboxes for automatic git pull are locked. Open their GitHub link or reinstall via Local / Online tab.', { count: availableCount }))}</div>`
+        : '';
+
     const rowsHtml =
       items.length === 0
         ? `<div class="empty-state"><strong>${escapeHtml(tr('updates.noLinkedTitle', 'No GitHub-linked plugins or skills found yet.'))}</strong>${escapeHtml(tr('updates.noLinkedBody', 'Link a GitHub repo from the Health Repo Recovery panel to check updates here.'))}</div>`
@@ -125,11 +141,17 @@ export function initUpdatesTab({
                     ? `<span class="badge badge-accent">${escapeHtml(tr('updates.statusReady', 'Update Ready'))}</span>`
                     : `<span class="badge badge-warn">${escapeHtml(tr('updates.statusDirty', 'Manual / Dirty'))}</span>`
                   : `<span class="badge badge-on">${escapeHtml(tr('updates.statusUpToDate', 'Up to Date'))}</span>`;
+                const scopeBadge = item.scope
+                  ? `<span class="badge badge-off">${escapeHtml(item.scope === 'project' ? tr('switcher.scopeProject', 'This Project') : tr('common.global', 'Global'))}</span>`
+                  : '';
                 const refsText = item.localRef
                   ? item.remoteRef && item.remoteRef !== item.localRef
                     ? `${item.localRef} -> ${item.remoteRef}`
                     : `${item.localRef}`
                   : item.remoteRef || tr('updates.noGitRef', 'No git ref');
+                const repoLinkHtml = item.repoUrl
+                  ? `<a class="repo-link" href="${escapeHtml(item.repoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.repo)} ↗</a>`
+                  : escapeHtml(item.repo);
                 return `
                   <div class="hog-row update-row">
                     <label class="update-check-label">
@@ -141,12 +163,19 @@ export function initUpdatesTab({
                         ${item.canAutoUpdate && item.updateAvailable ? '' : 'disabled'}
                       />
                       <span class="hog-info">
-                        <strong>${escapeHtml(item.name)}</strong>
-                        <span>${escapeHtml(item.repo)} • ${escapeHtml(refsText)}</span>
+                        <strong>${escapeHtml(item.name)} ${scopeBadge}</strong>
+                        <span>${repoLinkHtml} • ${escapeHtml(refsText)}</span>
                         <span class="muted">${escapeHtml(item.reason)}</span>
                       </span>
                     </label>
-                    ${statusLabel}
+                    <div class="subskill-actions">
+                      ${
+                        item.updateAvailable && !item.canAutoUpdate && item.repoUrl
+                          ? `<a class="secondary-btn btn-subtle mini-btn" href="${escapeHtml(item.repoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tr('crossProject.openLink', 'Link ↗'))}</a>`
+                          : ''
+                      }
+                      ${statusLabel}
+                    </div>
                   </div>`;
               })
               .join('')}
@@ -154,7 +183,7 @@ export function initUpdatesTab({
 
     const dialogEl = containerEl.closest?.('.modal-dialog');
     const prevTop = dialogEl ? dialogEl.scrollTop : 0;
-    resultsEl.innerHTML = `${warningHtml}${applySummaryHtml}${rowsHtml}`;
+    resultsEl.innerHTML = `${warningHtml}${manualOnlyHintHtml}${applySummaryHtml}${rowsHtml}`;
     resultsEl.querySelectorAll('.update-select-check').forEach((cb) => {
       cb.addEventListener('change', syncApplyBtn);
     });
@@ -232,12 +261,30 @@ export function initUpdatesTab({
     }
   });
 
+  selectAllBtn?.addEventListener('click', () => {
+    const enabledBoxes = Array.from(containerEl.querySelectorAll('.update-select-check:not(:disabled)'));
+    const allSelected = enabledBoxes.length > 0 && enabledBoxes.every((cb) => cb.checked);
+    enabledBoxes.forEach((cb) => {
+      cb.checked = !allSelected;
+    });
+    syncApplyBtn();
+  });
+
   renderResults();
 
   return {
     refreshView() {
       applyStaticTranslations(containerEl);
-      renderResults();
+      selectAllBtn?.addEventListener('click', () => {
+    const enabledBoxes = Array.from(containerEl.querySelectorAll('.update-select-check:not(:disabled)'));
+    const allSelected = enabledBoxes.length > 0 && enabledBoxes.every((cb) => cb.checked);
+    enabledBoxes.forEach((cb) => {
+      cb.checked = !allSelected;
+    });
+    syncApplyBtn();
+  });
+
+  renderResults();
     },
     checkUpdates: runCheck,
   };

@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { getHistoryFilePath, recordActivityEvent } from '../activity-history.mjs';
 import {
   connectWithPat,
   disconnectGithubBackup,
@@ -233,6 +234,19 @@ export async function handleUtilitiesBackupRoutes(req, res, url, paths, ctx) {
       trashDir: paths.trashDir,
       label: body.label,
       kind: body.kind,
+    });
+    const isGlobalTrash =
+      resolvedTarget.startsWith(path.resolve(paths.globalSkillsDir) + path.sep) ||
+      resolvedTarget.startsWith(path.resolve(paths.pluginsDir) + path.sep);
+    await recordActivityEvent(getHistoryFilePath(paths.dataDir), {
+      action: 'removed',
+      kind: body.kind === 'plugin' ? 'plugin' : 'skill',
+      itemId: path.basename(resolvedTarget),
+      name: body.label || path.basename(resolvedTarget),
+      scope: isGlobalTrash ? 'global' : 'project',
+      projectName: isGlobalTrash ? 'Global' : path.basename(projectDir),
+      projectDir: isGlobalTrash ? null : projectDir,
+      details: 'Moved to Trash',
     });
     broadcastChange();
     return sendJson(res, 200, { ok: true, entry });

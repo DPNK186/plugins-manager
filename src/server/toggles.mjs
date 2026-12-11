@@ -956,7 +956,7 @@ export async function reconcilePluginExemptionInActiveIsolation({
   });
 }
 
-async function copyDirDereferencedSafe(srcDir, destDir, visitedRealDirs = new Set()) {
+export async function copyDirDereferencedSafe(srcDir, destDir, visitedRealDirs = new Set()) {
   const realDir = await fs.realpath(srcDir).catch(() => path.resolve(srcDir));
   if (visitedRealDirs.has(realDir)) return;
   visitedRealDirs.add(realDir);

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { getHistoryFilePath, recordActivityEvent } from '../activity-history.mjs';
 import { ts } from '../i18n-server.mjs';
 import { installUploadedFiles } from '../installer.mjs';
 import {
@@ -168,6 +169,23 @@ export async function handleInstallUpdateRoutes(req, res, url, paths, ctx) {
       lang,
     });
     if (result.updatedCount > 0) {
+      const historyFile = getHistoryFilePath(paths.dataDir);
+      for (const r of result.results || []) {
+        if (r.status === 'updated') {
+          await recordActivityEvent(historyFile, {
+            action: 'updated',
+            kind: r.kind === 'plugin' ? 'plugin' : 'skill',
+            itemId: r.id || r.name || 'item',
+            name: r.name || r.id || 'item',
+            version: r.newVersion || null,
+            sourceUrl: r.repoUrl || null,
+            scope: r.scope === 'global' ? 'global' : 'project',
+            projectName: r.scope === 'global' ? 'Global' : path.basename(rawProjectDir || paths.defaultProjectDir),
+            projectDir: r.scope === 'global' ? null : (rawProjectDir || paths.defaultProjectDir),
+            details: r.message || 'Updated from GitHub',
+          });
+        }
+      }
       broadcastChange();
     }
     return sendJson(res, 200, result);
@@ -370,6 +388,20 @@ export async function handleInstallUpdateRoutes(req, res, url, paths, ctx) {
       return sendJson(res, 400, { error: preview.error || ts(lang, 'server.quickInstall.errCannotRun') });
     }
     const out = await executeQuickInstall(preview, { globalSkillsDir: paths.globalSkillsDir, lang });
+    if (out?.ok !== false) {
+      await recordActivityEvent(getHistoryFilePath(paths.dataDir), {
+        action: 'added',
+        kind: preview.kind === 'plugin' ? 'plugin' : 'skill',
+        itemId: preview.itemName || preview.repo || 'item',
+        name: preview.itemName || preview.repo || 'item',
+        author: preview.owner || null,
+        sourceUrl: preview.repoUrl || (preview.owner && preview.repo ? `https://github.com/${preview.owner}/${preview.repo}` : null),
+        scope: body.targetScope === 'project' ? 'project' : 'global',
+        projectName: body.targetScope === 'project' ? path.basename(trustedProjectDir) : 'Global',
+        projectDir: body.targetScope === 'project' ? trustedProjectDir : null,
+        details: 'Quick Install',
+      });
+    }
     broadcastChange();
     return sendJson(res, 200, out);
   }
@@ -387,6 +419,16 @@ export async function handleInstallUpdateRoutes(req, res, url, paths, ctx) {
       targetSkillsDir,
       targetPluginsDir,
       files: body.files,
+    });
+    await recordActivityEvent(getHistoryFilePath(paths.dataDir), {
+      action: 'added',
+      kind: result.kind === 'plugin' ? 'plugin' : 'skill',
+      itemId: result.installedName || result.name || 'uploaded-item',
+      name: result.installedName || result.name || 'uploaded-item',
+      scope: body.targetScope === 'project' ? 'project' : 'global',
+      projectName: body.targetScope === 'project' ? path.basename(trustedProjectDir) : 'Global',
+      projectDir: body.targetScope === 'project' ? trustedProjectDir : null,
+      details: 'Installed from upload',
     });
     broadcastChange();
     return sendJson(res, 200, { ok: true, ...result });

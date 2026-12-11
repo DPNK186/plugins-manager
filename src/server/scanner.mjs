@@ -341,7 +341,7 @@ async function readSkillFolder(
   const name = parsed.frontmatter.name || folderName;
   const manifestDesc = parsed.frontmatter.description ? String(parsed.frontmatter.description).trim() : '';
   const description = manifestDesc || ts(lang, 'server.scanner.noSkillSummary', {}, 'No short summary written yet.');
-  const [hasScripts, hasReferences, scriptFiles, realPath, github, stat] = await Promise.all([
+  const [hasScripts, hasReferences, scriptFiles, realPath, github, stat, pkgMeta, releaseMeta] = await Promise.all([
     pathExists(path.join(skillDir, 'scripts')),
     pathExists(path.join(skillDir, 'references')),
     listFilesSafe(path.join(skillDir, 'scripts')),
@@ -350,7 +350,31 @@ async function readSkillFolder(
       ? Promise.resolve(null)
       : detectGithubRepo(skillDir, { itemId: folderName, agentsReposDir }),
     fs.stat(hasSkillMd ? skillMdPath : skillDir).catch(() => null),
+    readJsonSafe(path.join(skillDir, 'package.json'), null),
+    readJsonSafe(path.join(skillDir, 'skill-release.json'), null),
   ]);
+
+  const rawAuthor = parsed.frontmatter.author || pkgMeta?.author || releaseMeta?.author || null;
+  const author =
+    typeof rawAuthor === 'string'
+      ? rawAuthor.trim() || null
+      : rawAuthor && typeof rawAuthor === 'object' && typeof rawAuthor.name === 'string'
+        ? rawAuthor.name.trim() || null
+        : github?.owner || null;
+  const version =
+    String(parsed.frontmatter.version || releaseMeta?.version || pkgMeta?.version || '').trim() || null;
+  const rawRepo = parsed.frontmatter.repository || pkgMeta?.repository || releaseMeta?.repository || null;
+  const repoUrl =
+    typeof rawRepo === 'string'
+      ? rawRepo.trim()
+      : rawRepo && typeof rawRepo === 'object' && typeof rawRepo.url === 'string'
+        ? rawRepo.url.trim().replace(/^git\+/, '').replace(/\.git$/, '')
+        : '';
+  const rawHome = String(parsed.frontmatter.homepage || pkgMeta?.homepage || releaseMeta?.homepage || '').trim();
+  const sourceUrl =
+    [rawHome, repoUrl, github?.repoUrl || ''].find((u) => /^https?:\/\//i.test(u)) || null;
+  const mtimeMs = stat?.mtimeMs ?? null;
+  const updatedAt = mtimeMs ? new Date(mtimeMs).toISOString() : null;
 
   const { summarySource, autoInfo, slashCommands, readmePath } = await buildAutoFallbackSummary({
     searchDirs: [skillDir, realPath !== skillDir ? realPath : null],
@@ -393,7 +417,11 @@ async function readSkillFolder(
     hasReferences,
     compatibility,
     github,
-    mtimeMs: stat?.mtimeMs ?? null,
+    author,
+    version,
+    sourceUrl,
+    mtimeMs,
+    updatedAt,
   };
 }
 
@@ -471,7 +499,7 @@ async function readPluginFolder({
   }
 
   const installedFrom = configEntry?.installProvenance || configEntry?.installedFrom || null;
-  const [hasMcp, hasHooks, hasSidecars, hasRules, subagents, mcpServers, rulesBytes, github] = await Promise.all([
+  const [hasMcp, hasHooks, hasSidecars, hasRules, subagents, mcpServers, rulesBytes, github, pluginStat] = await Promise.all([
     pathExists(path.join(pluginRoot, 'mcp_config.json')),
     pathExists(path.join(pluginRoot, 'hooks.json')),
     pathExists(path.join(pluginRoot, 'sidecars')),
@@ -490,6 +518,7 @@ async function readPluginFolder({
     }),
     scanPluginRulesBytes(path.join(pluginRoot, 'rules')),
     detectGithubRepo(pluginRoot, { itemId: dirName, agentsReposDir, installedFrom }),
+    fs.stat(pluginRoot).catch(() => null),
   ]);
 
   const manifestDesc = manifest.description ? String(manifest.description).trim() : '';
@@ -535,6 +564,23 @@ async function readPluginFolder({
     lang
   );
 
+  const pluginRepoUrl =
+    typeof manifest.repository === 'string'
+      ? manifest.repository.trim()
+      : manifest.repository && typeof manifest.repository === 'object' && typeof manifest.repository.url === 'string'
+        ? manifest.repository.url.trim().replace(/^git\+/, '').replace(/\.git$/, '')
+        : '';
+  const pluginAuthorRaw = manifest.author || null;
+  const normalizedAuthor =
+    typeof pluginAuthorRaw === 'string'
+      ? pluginAuthorRaw.trim() || null
+      : pluginAuthorRaw && typeof pluginAuthorRaw === 'object' && typeof pluginAuthorRaw.name === 'string'
+        ? pluginAuthorRaw.name.trim() || null
+        : github?.owner || null;
+  const pluginSourceUrl =
+    [String(manifest.homepage || '').trim(), pluginRepoUrl, github?.repoUrl || ''].find((u) => /^https?:\/\//i.test(u)) || null;
+  const pluginMtimeMs = pluginStat?.mtimeMs ?? null;
+
   return {
     id: dirName,
     name: manifest.displayName || manifest.name || dirName,
@@ -545,9 +591,12 @@ async function readPluginFolder({
     docPath: readmePath || skills.find((s) => s.skillMdPath)?.skillMdPath || null,
     slashCommands,
     version: manifest.version || null,
-    author: manifest.author || null,
+    author: normalizedAuthor,
     homepage: manifest.homepage || null,
     repository: manifest.repository || null,
+    sourceUrl: pluginSourceUrl,
+    mtimeMs: pluginMtimeMs,
+    updatedAt: pluginMtimeMs ? new Date(pluginMtimeMs).toISOString() : null,
     installedFrom: configEntry?.installProvenance || configEntry?.installedFrom || null,
     suggestedPrompts: Array.isArray(manifest.suggestedPrompts) ? manifest.suggestedPrompts : [],
     enabled,

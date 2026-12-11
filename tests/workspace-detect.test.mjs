@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createAppServer } from '../src/server/index.mjs';
+import { resolveTrustedProjectDir } from '../src/server/routes/shared.mjs';
 import { detectCurrentWorkspace, parseWorkspaceUriToPath } from '../src/server/workspace-detect.mjs';
 
 function createSummaryDb(dbPath, rows) {
@@ -238,6 +239,44 @@ test('GET /api/workspace/current auto-registers an unknown open project into cus
   }
 });
 
+test('resolveTrustedProjectDir matches Windows project paths regardless of drive letter casing', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'agy-trusted-case-'));
+  try {
+    const customProjectsFile = path.join(root, 'custom-projects.json');
+    const projectsRegistryDir = path.join(root, 'projects');
+    await fs.mkdir(projectsRegistryDir, { recursive: true });
+    await fs.writeFile(
+      customProjectsFile,
+      JSON.stringify([{ path: 'd:\\DemoWorkspace', name: 'DemoWorkspace' }]),
+      'utf8'
+    );
+
+    const resolved = await resolveTrustedProjectDir(
+      {
+        defaultProjectDir: 'c:\\DefaultWorkspace',
+        projectsRegistryDir,
+        customProjectsFile,
+      },
+      'd:\\DemoWorkspace',
+      { kind: 'windows-local', label: 'Windows Local' }
+    );
+    assert.equal(resolved, 'D:\\DemoWorkspace');
+
+    const defaultResolved = await resolveTrustedProjectDir(
+      {
+        defaultProjectDir: 'c:\\DefaultWorkspace',
+        projectsRegistryDir,
+        customProjectsFile,
+      },
+      'C:\\DefaultWorkspace',
+      { kind: 'windows-local', label: 'Windows Local' }
+    );
+    assert.equal(defaultResolved, 'C:\\DefaultWorkspace');
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
 test('GET /api/scan is strictly read-only while POST /api/project/switch and /api/project-only/exemptions manage isolation cleanly', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'agy-ws-switch-http-'));
   const geminiDir = path.join(root, '.gemini');
@@ -334,6 +373,44 @@ test('GET /api/scan is strictly read-only while POST /api/project/switch and /ap
     assert.equal(statAfterScanB.mtimeMs, statAfterSwitchB.mtimeMs);
   } finally {
     await app.stop();
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test('resolveTrustedProjectDir matches Windows project paths regardless of drive letter casing', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'agy-trusted-case-'));
+  try {
+    const customProjectsFile = path.join(root, 'custom-projects.json');
+    const projectsRegistryDir = path.join(root, 'projects');
+    await fs.mkdir(projectsRegistryDir, { recursive: true });
+    await fs.writeFile(
+      customProjectsFile,
+      JSON.stringify([{ path: 'd:\\DemoWorkspace', name: 'DemoWorkspace' }]),
+      'utf8'
+    );
+
+    const resolved = await resolveTrustedProjectDir(
+      {
+        defaultProjectDir: 'c:\\DefaultWorkspace',
+        projectsRegistryDir,
+        customProjectsFile,
+      },
+      'd:\\DemoWorkspace',
+      { kind: 'windows-local', label: 'Windows Local' }
+    );
+    assert.equal(resolved, 'D:\\DemoWorkspace');
+
+    const defaultResolved = await resolveTrustedProjectDir(
+      {
+        defaultProjectDir: 'c:\\DefaultWorkspace',
+        projectsRegistryDir,
+        customProjectsFile,
+      },
+      'C:\\DefaultWorkspace',
+      { kind: 'windows-local', label: 'Windows Local' }
+    );
+    assert.equal(defaultResolved, 'C:\\DefaultWorkspace');
+  } finally {
     await fs.rm(root, { recursive: true, force: true });
   }
 });
